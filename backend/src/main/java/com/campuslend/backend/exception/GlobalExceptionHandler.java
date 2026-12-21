@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
@@ -62,12 +63,26 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ProblemDetail handleMethodValidation(HandlerMethodValidationException ex){
+        Map<String , String > errors = new LinkedHashMap<>();
+        ex.getParameterValidationResults().forEach(result->
+                result.getResolvableErrors().forEach(error->
+                        errors.putIfAbsent(
+                                result.getMethodParameter().getParameterName(),
+                                error.getDefaultMessage())));
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST , "Validation failed");
+        problemDetail.setTitle("Invalid request");
+        problemDetail.setProperty("errors" ,errors);
+        return problemDetail;
+    }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ProblemDetail handleNoResourceFound(NoResourceFoundException ex){
-        log.error("No resource found exception : {}" , ex.getMessage());
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+            ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, "The requested resource does not exist : /" + ex.getResourcePath());
-        problemDetail.setTitle("Not found");
+        problemDetail.setTitle("Not Found");
         return problemDetail;
     }
 
@@ -76,7 +91,7 @@ public class GlobalExceptionHandler {
         log.error("Unexpected error", ex);
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR  ,  "An unexpected error occurred");
-        problemDetail.setTitle("Internal server error");
+        problemDetail.setTitle("Internal Server Error");
         return problemDetail;
     }
 }

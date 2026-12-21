@@ -18,17 +18,17 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/borrowrequests")
+@RequestMapping("/api/requests")
 public class BorrowRequestController {
     private final BorrowRequestService requestService;
 
     @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping("/requests")
+    @PostMapping
     public BorrowRequestResponse createRequest(@Valid @RequestBody CreateBorrowRequestRecord borrowRequestRecord , @RequestHeader("X-User-Id")UUID currentUserId){
         return requestService.createRequest(borrowRequestRecord,currentUserId);
     }
 
-    @GetMapping("/requests")
+    @GetMapping
     public Page<BorrowRequestResponse> getFeed(
             @RequestParam Campus campus,
             @RequestParam(required = false) String search,
@@ -38,12 +38,12 @@ public class BorrowRequestController {
         return requestService.getFeed(campus, search, PageRequest.of(page , size));
     }
 
-    @GetMapping("/requests/{borrowRequestId}")
+    @GetMapping("/{borrowRequestId}")
     public BorrowRequestResponse getRequestById(@PathVariable UUID borrowRequestId){
         return requestService.getRequestById(borrowRequestId);
     }
 
-    @GetMapping("/requests/mine")
+    @GetMapping("/mine")
     public List<BorrowRequestResponse> getMyRequests(@RequestHeader("X-User-Id") UUID currentUserId){
         return requestService.getMyRequests(currentUserId);
     }
