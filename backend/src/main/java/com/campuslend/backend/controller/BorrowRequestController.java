@@ -3,6 +3,7 @@ package com.campuslend.backend.controller;
 import com.campuslend.backend.dto.request.CreateBorrowRequestRecord;
 import com.campuslend.backend.dto.response.BorrowRequestResponse;
 import com.campuslend.backend.entity.enums.Campus;
+import com.campuslend.backend.security.CurrentUser;
 import com.campuslend.backend.service.BorrowRequestService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -11,8 +12,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,8 +28,8 @@ public class BorrowRequestController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public BorrowRequestResponse createRequest(@Valid @RequestBody CreateBorrowRequestRecord borrowRequestRecord , @RequestHeader("X-User-Id")UUID currentUserId){
-        return requestService.createRequest(borrowRequestRecord,currentUserId);
+    public BorrowRequestResponse createRequest(@Valid @RequestBody CreateBorrowRequestRecord borrowRequestRecord , @AuthenticationPrincipal Jwt jwt){
+        return requestService.createRequest(borrowRequestRecord,CurrentUser.id(jwt));
     }
 
     @GetMapping
@@ -44,7 +48,7 @@ public class BorrowRequestController {
     }
 
     @GetMapping("/mine")
-    public List<BorrowRequestResponse> getMyRequests(@RequestHeader("X-User-Id") UUID currentUserId){
-        return requestService.getMyRequests(currentUserId);
+    public List<BorrowRequestResponse> getMyRequests(@AuthenticationPrincipal Jwt jwt){
+        return requestService.getMyRequests(CurrentUser.id(jwt));
     }
 }
