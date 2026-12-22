@@ -2,6 +2,7 @@ package com.campuslend.backend.controller;
 
 import com.campuslend.backend.dto.request.LoginRequest;
 import com.campuslend.backend.dto.request.RegisterRequest;
+import com.campuslend.backend.dto.response.AuthResponse;
 import com.campuslend.backend.dto.response.UserResponse;
 import com.campuslend.backend.service.UserService;
 import jakarta.validation.Valid;
@@ -21,12 +22,12 @@ public class AuthController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/register")
-    public UserResponse register(@Valid @RequestBody RegisterRequest registerRequest){
+    public AuthResponse register(@Valid @RequestBody RegisterRequest registerRequest){
         return userService.register(registerRequest);
     }
 
     @PostMapping("/login")
-    public UserResponse login(@Valid @RequestBody LoginRequest loginRequest){
+    public AuthResponse login(@Valid @RequestBody LoginRequest loginRequest){
         return userService.login(loginRequest);
     }
 }

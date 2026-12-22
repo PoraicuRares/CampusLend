@@ -3,11 +3,13 @@ package com.campuslend.backend.service;
 import com.campuslend.backend.dto.request.LoginRequest;
 import com.campuslend.backend.dto.request.RegisterRequest;
 import com.campuslend.backend.dto.request.UpdateCampusRequest;
+import com.campuslend.backend.dto.response.AuthResponse;
 import com.campuslend.backend.dto.response.UserResponse;
 import com.campuslend.backend.entity.User;
 import com.campuslend.backend.exception.*;
 import com.campuslend.backend.mapper.UserMapper;
 import com.campuslend.backend.repository.UserRepository;
+import com.campuslend.backend.security.TokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,9 +23,10 @@ public class UserService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
     @Transactional
-    public UserResponse register(RegisterRequest registerRequest){
+    public AuthResponse register(RegisterRequest registerRequest){
         if(userRepository.existsByEmail(registerRequest.email())){
             throw new ConflictException("A user with this email already exists");
         }
@@ -33,7 +36,9 @@ public class UserService {
         User user = userMapper.toEntity(registerRequest);
         user.setPassword(passwordEncoder.encode(registerRequest.password()));
         userRepository.saveAndFlush(user);
-        return userMapper.toResponse(user);
+
+        String token = tokenService.generateToken(user);
+        return new AuthResponse(token , userMapper.toResponse(user));
     }
 
     @Transactional
@@ -52,7 +57,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserResponse login(LoginRequest loginRequest){
+    public AuthResponse login(LoginRequest loginRequest){
         String errorMessage = "Invalid email or password";
         User user = userRepository.findByEmail(loginRequest.email())
                 .orElseThrow(() -> new UnauthorizedException(errorMessage));
@@ -62,7 +67,9 @@ public class UserService {
         )){
             throw new UnauthorizedException(errorMessage);
         }
-        return userMapper.toResponse(user);
+
+        String token = tokenService.generateToken(user);
+        return new AuthResponse(token , userMapper.toResponse(user));
 
     }
 
